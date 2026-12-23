@@ -1,0 +1,122 @@
+#cloud-config
+# =========================================================================
+# Firewall bootstrap (2 NIC): netplan (trust NIC + VNet route) + ip_forward
+# + WireGuard + nftables + rsyslog (nft loglari -> Splunk).
+# =========================================================================
+package_update: true
+packages:
+  - nftables
+  - wireguard
+  - rsyslog
+
+write_files:
+  # --- Trust NIC (eth1): statik IP + tum VNet'e trust gateway uzerinden rota ---
+  - path: /etc/netplan/60-lab-trust.yaml
+    permissions: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          eth1:
+            dhcp4: false
+            addresses: [${fw_trust_ip}/24]
+            routes:
+              - to: ${vnet_cidr}
+                via: ${trust_gw}
+
+  # --- IP forwarding ---
+  - path: /etc/sysctl.d/99-forward.conf
+    content: |
+      net.ipv4.ip_forward=1
+
+  # --- nftables: asil guvenlik politikasi + loglama ---
+  - path: /etc/nftables.conf
+    permissions: "0755"
+    content: |
+      #!/usr/sbin/nft -f
+      flush ruleset
+
+      define WG_CLIENTS = ${wg_clients_cidr}
+      define DMZ        = ${dmz_cidr}
+      define INTERNAL   = ${internal_cidr}
+      define FS01       = ${fs01_ip}
+      define DC01       = ${dc01_ip}
+      define SPLUNK     = ${splunk_wg_ip}
+      define KALI       = ${kali_wg_ip}
+      define AD_TCP     = { 53, 88, 135, 389, 445, 464, 636, 3268, 3269 }
+      define AD_HIGH    = 49152-65535
+
+      table inet filter {
+        chain input {
+          type filter hook input priority 0; policy drop;
+          ct state established,related accept
+          iifname "lo" accept
+          udp dport ${wg_port} accept
+          ip saddr $WG_CLIENTS tcp dport 22 accept
+          ip saddr { $DMZ, $INTERNAL } udp dport ${syslog_port} accept
+          ip saddr { $DMZ, $INTERNAL } tcp dport ${syslog_port} accept
+          icmp type echo-request accept
+          log prefix "NFT-INPUT-DROP " drop
+        }
+
+        chain forward {
+          type filter hook forward priority 0; policy drop;
+          ct state established,related accept
+
+          # Yonetim: Splunk host -> tum VM'lere RDP
+          ip saddr $SPLUNK tcp dport 3389 accept
+
+          # Ilk erisim: WG istemcileri -> FS01 (RDP + SMB)
+          ip saddr $WG_CLIENTS ip daddr $FS01 tcp dport { 3389, 445 } log prefix "NFT-ALLOW-FS01 " accept
+
+          # WG istemcileri -> Internal: YASAK (alarm)
+          ip saddr $WG_CLIENTS ip daddr $INTERNAL log prefix "NFT-DENY-WG-INTERNAL " drop
+
+          # Yanal hareket: FS01 -> DC01 sadece AD portlari
+          ip saddr $FS01 ip daddr $DC01 tcp dport $AD_TCP log prefix "NFT-ALLOW-AD " accept
+          ip saddr $FS01 ip daddr $DC01 udp dport $AD_TCP accept
+          ip saddr $FS01 ip daddr $DC01 tcp dport $AD_HIGH accept
+
+          # FS01 -> Internal'da DC01 disindaki her sey: YASAK (alarm)
+          ip saddr $FS01 ip daddr $INTERNAL log prefix "NFT-DENY-FS01-INTERNAL " drop
+
+          # Tum lab -> Splunk forwarder (9997)
+          ip daddr $SPLUNK tcp dport 9997 accept
+
+          # Internal ici (DC01) normal AD trafigi
+          ip saddr $INTERNAL ip daddr $INTERNAL accept
+
+          # Geri kalan: logla ve at
+          log prefix "NFT-DENY-DEFAULT " drop
+        }
+
+        chain output {
+          type filter hook output priority 0; policy accept;
+        }
+      }
+
+  # --- rsyslog: nft kernel loglarini Splunk'a yolla ---
+  - path: /etc/rsyslog.d/10-nft-to-splunk.conf
+    content: |
+      :msg, contains, "NFT-" @@${splunk_wg_ip}:${syslog_port}
+
+runcmd:
+  - netplan apply
+  - sysctl --system
+  - systemctl enable nftables
+  - nft -f /etc/nftables.conf
+  - systemctl restart rsyslog
+  - umask 077 && wg genkey | tee /etc/wireguard/server_private.key | wg pubkey > /etc/wireguard/server_public.key
+  - |
+    cat > /etc/wireguard/wg0.conf <<EOF
+    [Interface]
+    Address = 10.99.0.1/24
+    ListenPort = ${wg_port}
+    PrivateKey = $(cat /etc/wireguard/server_private.key)
+    # Peer'lar (Kali, Splunk) sonradan eklenecek:
+    #   wg set wg0 peer <CLIENT_PUBKEY> allowed-ips <CLIENT_WG_IP>/32
+    EOF
+  - chmod 600 /etc/wireguard/wg0.conf
+  - systemctl enable wg-quick@wg0
+  - systemctl start wg-quick@wg0
+  - echo "WireGuard server public key:" $(cat /etc/wireguard/server_public.key)

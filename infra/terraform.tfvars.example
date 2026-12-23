@@ -1,0 +1,19 @@
+# Bu dosyayı "terraform.tfvars" olarak kopyala ve kendi değerlerinle doldur.
+# terraform.tfvars repoya COMMIT EDİLMEZ (.gitignore'da).
+
+location = "West Europe"
+
+# WireGuard portuna bağlanabilecek TEK kaynak: senin ev public IP'n.
+# https://whatismyip.com ile öğren. Değişirse güncelle + apply.
+admin_source_ip = "203.0.113.45/32"
+
+# Windows yerel yönetici parolası: en az 12 karakter, karmaşık.
+windows_admin_username = "labadmin"
+windows_admin_password = "DEGISTIR-Guclu-Parola-123!"
+
+# Firewall VM'ine SSH açık anahtarı (tek satır):
+fw_admin_ssh_public_key = "ssh-ed25519 AAAA... kullanici@makine"
+
+# Maliyet alarmı
+budget_amount         = 50
+budget_contact_emails = ["senin-mailin@example.com"]

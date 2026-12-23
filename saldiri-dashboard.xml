@@ -1,0 +1,229 @@
+<form version="1.1" theme="dark">
+  <label>Honeypot Lab — Saldırı Tespit Dashboard</label>
+  <description>DFIR "Password Spray to RansomHub" senaryosunun honeypot tespitleri · MITRE ATT&amp;CK eşlemeli</description>
+  <fieldset submitButton="false" autoRun="true">
+    <input type="time" token="tr">
+      <label>Zaman Aralığı</label>
+      <default>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+
+  <row>
+    <panel>
+      <title>Başarısız Giriş (4625)</title>
+      <single>
+        <search>
+          <query>index=wineventlog EventCode=4625 | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xdc4e41"]</option>
+        <option name="rangeValues">[5,20]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Ele Geçirilen Giriş (4624)</title>
+      <single>
+        <search>
+          <query>index=wineventlog EventCode=4624 Source_Network_Address=10.99.0.* Source_Network_Address!=10.99.0.3 | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="rangeColors">["0x53a051","0xdc4e41"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Honeytoken Kullanımı</title>
+      <single>
+        <search>
+          <query>index=wineventlog Account_Name=svc_backup EventCode=4624 | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="rangeColors">["0x53a051","0xdc4e41"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Tuzak Dosya Erişimi</title>
+      <single>
+        <search>
+          <query>index=wineventlog "passwords.txt" (EventCode=4663 OR EventCode=5145) | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="rangeColors">["0x53a051","0xdc4e41"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Engellenen Lateral Hareket</title>
+      <single>
+        <search>
+          <query>index=firewall NFT-DENY-WG-INTERNAL SRC!="10.99.0.3" | stats count</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="colorBy">value</option>
+        <option name="rangeColors">["0x53a051","0xf8be34"]</option>
+        <option name="rangeValues">[0]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Saldırı Zaman Çizelgesi (saldırı aşamalarına göre)</title>
+      <chart>
+        <search>
+          <query>(index=wineventlog EventCode=4625) OR (index=wineventlog EventCode=4624 Source_Network_Address=10.99.0.* Source_Network_Address!=10.99.0.3) OR (index=wineventlog "passwords.txt" (EventCode=4663 OR EventCode=5145)) OR (index=firewall "NFT-DENY-WG-INTERNAL") | eval asama=case(EventCode=4625,"1 Password Spray",EventCode=4624,"2 Basarili Giris",(EventCode=4663 OR EventCode=5145),"3 Tuzak Dosya",1=1,"4 Lateral (engellendi)") | timechart span=10m count by asama</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.legend.placement">right</option>
+        <option name="charting.axisTitleX.text">Zaman</option>
+        <option name="charting.axisTitleY.text">Olay sayısı</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Olay Türü Dağılımı</title>
+      <chart>
+        <search>
+          <query>(index=wineventlog EventCode=4625) OR (index=wineventlog EventCode=4624 Source_Network_Address=10.99.0.* Source_Network_Address!=10.99.0.3) OR (index=wineventlog "passwords.txt" (EventCode=4663 OR EventCode=5145)) OR (index=firewall "NFT-DENY-WG-INTERNAL") | eval tur=case(EventCode=4625,"Basarisiz Giris",EventCode=4624,"Basarili Giris",(EventCode=4663 OR EventCode=5145),"Tuzak Dosya",1=1,"Lateral (engellendi)") | stats count by tur</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>En Çok Hedeflenen Hesaplar (başarısız giriş)</title>
+      <chart>
+        <search>
+          <query>index=wineventlog EventCode=4625 | eval Hesap=mvfilter(Account_Name!="-") | stats count AS basarisiz by Hesap | sort - basarisiz | head 12</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.axisTitleX.text">Başarısız deneme</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Giriş Tipi (SMB=3 vs RDP=10)</title>
+      <chart>
+        <search>
+          <query>index=wineventlog EventCode=4624 Source_Network_Address=10.99.0.* Source_Network_Address!=10.99.0.3 | eval Tip=case(Logon_Type=3,"3 - Ag (SMB)",Logon_Type=10,"10 - RDP (interaktif)",1=1,"Diger (".Logon_Type.")") | stats count by Tip</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Saldırgan Kaynakları (kaynak IP başına)</title>
+      <table>
+        <search>
+          <query>index=wineventlog EventCode=4625 Source_Network_Address!="-" | stats count AS basarisiz_giris, dc(Account_Name) AS farkli_hesap, values(host) AS kurban by Source_Network_Address | sort - basarisiz_giris</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Ele Geçirilen Hesaplar (başarılı giriş)</title>
+      <table>
+        <search>
+          <query>index=wineventlog EventCode=4624 Source_Network_Address=10.99.0.* Source_Network_Address!=10.99.0.3 | eval hesap=mvfilter(Account_Name!="-") | stats count AS giris, values(hesap) AS hesaplar, values(Logon_Type) AS logon_tipi, values(host) AS makine by Source_Network_Address</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Tuzak Dosya Erişimleri (Credential Access)</title>
+      <table>
+        <search>
+          <query>index=wineventlog "passwords.txt" (EventCode=4663 OR EventCode=5145) | eval hesap=mvfilter(Account_Name!="-") | stats count AS erisim, values(EventCode) AS olay_kodlari, values(hesap) AS hesap, values(Source_Address) AS kaynak_ip by host</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Honeytoken Kullanımı (svc_backup)</title>
+      <table>
+        <search>
+          <query>index=wineventlog Account_Name=svc_backup EventCode=4624 | eval Hesap=mvfilter(Account_Name!="-") | table _time, host, Hesap, Logon_Type, Source_Network_Address | sort - _time</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>Engellenen Lateral Hareket (firewall DENY)</title>
+      <table>
+        <search>
+          <query>index=firewall NFT-DENY-WG-INTERNAL SRC!="10.99.0.3" | stats count AS deneme, values(DST) AS hedef_ip, values(DPT) AS hedef_port, latest(_time) AS son by SRC | convert ctime(son)</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Engellenen Denemeler (zaman içinde)</title>
+      <chart>
+        <search>
+          <query>index=firewall NFT-DENY-WG-INTERNAL SRC!="10.99.0.3" | timechart span=10m count AS engellenen</query>
+          <earliest>$tr.earliest$</earliest>
+          <latest>$tr.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleY.text">Engellenen paket</option>
+      </chart>
+    </panel>
+  </row>
+
+  <row>
+    <panel>
+      <title>MITRE ATT&amp;CK Eşlemesi</title>
+      <table>
+        <search>
+          <query>| makeresults | eval d="1,Kesif (nmap),T1046,Firewall baglanti logu;2,Password Spray,T1110.003,Password Spray (High);3,Gecerli Hesap,T1078,Basarili Giris (High);4,Paylasim Kesfi,T1135,Erisim loglari;5,Tuzak Dosya,T1552.001,Tuzak Dosya (Critical);6,Honeytoken,T1078,Honeytoken (Critical);7,Lateral Movement,T1021,Engellendi (High)" | eval d=split(d,";") | mvexpand d | eval f=split(d,",") | eval Adim=mvindex(f,0), Asama=mvindex(f,1), MITRE=mvindex(f,2), Tespit=mvindex(f,3) | table Adim, Asama, MITRE, Tespit</query>
+          <earliest>-1m</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 880" font-family="Segoe UI, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="greend" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="gray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="880" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="560" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Honeypot Lab — Saldırı Akış Şeması</text>
+  <text x="560" y="63" text-anchor="middle" font-size="13" fill="#64748b">DFIR "Password Spray → RansomHub" senaryosunun kontrollü honeypot'ta simülasyonu ve tespiti</text>
+
+  <!-- Zone labels -->
+  <rect x="375" y="118" width="240" height="180" rx="10" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="385" y="136" font-size="12" fill="#d97706" font-weight="600">DMZ — 10.10.10.0/24</text>
+  <rect x="665" y="118" width="285" height="180" rx="10" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="675" y="136" font-size="12" fill="#2563eb" font-weight="600">Internal — 10.10.20.0/24</text>
+
+  <!-- Kali -->
+  <rect x="30" y="152" width="175" height="120" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="117" y="182" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">KALİ — Saldırgan</text>
+  <text x="117" y="204" text-anchor="middle" font-size="12" fill="#0f172a">10.99.0.2</text>
+  <text x="117" y="226" text-anchor="middle" font-size="11" fill="#64748b">WireGuard dayanağı</text>
+  <text x="117" y="244" text-anchor="middle" font-size="11" fill="#64748b">(dış saldırgan rolü)</text>
+
+  <!-- Firewall -->
+  <rect x="250" y="150" width="88" height="200" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="294" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">fw01</text>
+  <text x="294" y="206" text-anchor="middle" font-size="12" fill="#334155">Firewall</text>
+  <text x="294" y="236" text-anchor="middle" font-size="10" fill="#64748b">nftables</text>
+  <text x="294" y="254" text-anchor="middle" font-size="10" fill="#64748b">Segmentasyon</text>
+  <text x="294" y="270" text-anchor="middle" font-size="10" fill="#64748b">+ Loglama</text>
+
+  <!-- FS01 -->
+  <rect x="393" y="150" width="204" height="122" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="495" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">FS01 — Honeypot</text>
+  <text x="495" y="198" text-anchor="middle" font-size="12" fill="#0f172a">10.10.10.10</text>
+  <text x="495" y="220" text-anchor="middle" font-size="11" fill="#64748b">SMB "Finance" paylaşımı</text>
+  <text x="495" y="238" text-anchor="middle" font-size="11" fill="#64748b">passwords.txt (tuzak dosya)</text>
+  <text x="495" y="256" text-anchor="middle" font-size="11" fill="#64748b">canary / decoy dosyalar</text>
+
+  <!-- DC01 -->
+  <rect x="683" y="150" width="248" height="122" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="807" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">DC01 — Domain Controller</text>
+  <text x="807" y="198" text-anchor="middle" font-size="12" fill="#0f172a">10.10.20.10</text>
+  <text x="807" y="220" text-anchor="middle" font-size="11" fill="#64748b">Active Directory: lab.local</text>
+  <text x="807" y="238" text-anchor="middle" font-size="11" fill="#64748b">15 kullanıcı, helpdesk (Domain Admin)</text>
+  <text x="807" y="256" text-anchor="middle" font-size="11" fill="#64748b">svc_backup (honeytoken HESAP)</text>
+
+  <!-- GREEN allow arrow Kali -> FS01 (through firewall) -->
+  <line x1="205" y1="188" x2="389" y2="188" stroke="#16a34a" stroke-width="3" marker-end="url(#green)"/>
+  <text x="300" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#16a34a">✓ İZİN: SMB 445 / RDP 3389 — adım 1–6</text>
+
+  <!-- GREEN dashed FS01 -> DC (AD allowed) -->
+  <line x1="597" y1="210" x2="679" y2="210" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#greend)"/>
+  <text x="638" y="300" text-anchor="middle" font-size="10" fill="#16a34a">FS01→DC: AD izinli (NFT-ALLOW-AD)</text>
+
+  <!-- RED blocked Kali -> DC -->
+  <line x1="205" y1="330" x2="250" y2="330" stroke="#dc2626" stroke-width="3"/>
+  <line x1="338" y1="330" x2="665" y2="330" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 5" opacity="0.5" marker-end="url(#red)"/>
+  <line x1="282" y1="318" x2="306" y2="342" stroke="#dc2626" stroke-width="3.5"/>
+  <line x1="306" y1="318" x2="282" y2="342" stroke="#dc2626" stroke-width="3.5"/>
+  <text x="500" y="322" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">✗ RET: Kali→DC doğrudan — ENGELLENDİ (adım 7)</text>
+
+  <!-- Splunk -->
+  <rect x="360" y="432" width="440" height="66" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="580" y="460" text-anchor="middle" font-size="14" font-weight="700" fill="#166534">Splunk SIEM — Ev PC (10.99.0.3)</text>
+  <text x="580" y="481" text-anchor="middle" font-size="11" fill="#64748b">Tüm loglar toplanır + 5 tespit alarmı burada çalışır</text>
+
+  <!-- Log arrows to Splunk -->
+  <line x1="294" y1="350" x2="455" y2="430" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#gray)"/>
+  <line x1="495" y1="272" x2="545" y2="430" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#gray)"/>
+  <line x1="807" y1="272" x2="690" y2="430" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#gray)"/>
+  <text x="580" y="416" text-anchor="middle" font-size="10" fill="#94a3b8">loglar → Splunk  (firewall: syslog 514 · Windows: Universal Forwarder 9997)</text>
+
+  <!-- Legend table -->
+  <text x="560" y="540" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Saldırı Aşamaları · MITRE ATT&amp;CK · Splunk Tespiti</text>
+
+  <rect x="30" y="555" width="1060" height="30" fill="#e2e8f0"/>
+  <text x="45" y="575" font-size="12" font-weight="700" fill="#334155">#</text>
+  <text x="85" y="575" font-size="12" font-weight="700" fill="#334155">Saldırı Aşaması</text>
+  <text x="615" y="575" font-size="12" font-weight="700" fill="#334155">MITRE ATT&amp;CK</text>
+  <text x="780" y="575" font-size="12" font-weight="700" fill="#334155">Splunk Alarmı / Tespit</text>
+
+  <!-- rows -->
+  <rect x="30" y="585" width="1060" height="36" fill="#f8fafc"/>
+  <text x="48" y="608" font-size="12" fill="#0f172a">1</text>
+  <text x="85" y="608" font-size="12" fill="#0f172a">Keşif: nmap ile FS01 port tarama (445/3389 açık)</text>
+  <text x="615" y="608" font-size="12" fill="#0f172a">T1046</text>
+  <text x="780" y="608" font-size="12" fill="#475569">Firewall bağlantı logu</text>
+
+  <rect x="30" y="621" width="1060" height="36" fill="#ffffff"/>
+  <text x="48" y="644" font-size="12" fill="#0f172a">2</text>
+  <text x="85" y="644" font-size="12" fill="#0f172a">Password spray: çok hesaba tek parola → 4625 patlaması</text>
+  <text x="615" y="644" font-size="12" fill="#0f172a">T1110.003</text>
+  <text x="780" y="644" font-size="12" font-weight="600" fill="#b45309">Password Spray · High</text>
+
+  <rect x="30" y="657" width="1060" height="36" fill="#f8fafc"/>
+  <text x="48" y="680" font-size="12" fill="#0f172a">3</text>
+  <text x="85" y="680" font-size="12" fill="#0f172a">Geçerli hesap: mdemir başarılı giriş → 4624</text>
+  <text x="615" y="680" font-size="12" fill="#0f172a">T1078</text>
+  <text x="780" y="680" font-size="12" font-weight="600" fill="#b45309">Başarılı Giriş · High</text>
+
+  <rect x="30" y="693" width="1060" height="36" fill="#ffffff"/>
+  <text x="48" y="716" font-size="12" fill="#0f172a">4</text>
+  <text x="85" y="716" font-size="12" fill="#0f172a">Paylaşım keşfi: "Finance" SMB paylaşımı listelenir</text>
+  <text x="615" y="716" font-size="12" fill="#0f172a">T1135</text>
+  <text x="780" y="716" font-size="12" fill="#475569">Erişim loglarıyla birlikte</text>
+
+  <rect x="30" y="729" width="1060" height="36" fill="#f8fafc"/>
+  <text x="48" y="752" font-size="12" fill="#0f172a">5</text>
+  <text x="85" y="752" font-size="12" fill="#0f172a">Kimlik erişimi: passwords.txt tuzak dosyası okunur → 4663 / 5145</text>
+  <text x="615" y="752" font-size="12" fill="#0f172a">T1552.001</text>
+  <text x="780" y="752" font-size="12" font-weight="600" fill="#dc2626">Tuzak Dosya · Critical</text>
+
+  <rect x="30" y="765" width="1060" height="36" fill="#ffffff"/>
+  <text x="48" y="788" font-size="12" fill="#0f172a">6</text>
+  <text x="85" y="788" font-size="12" fill="#0f172a">Honeytoken: svc_backup hesabı kullanılır (dosyadaki yem)</text>
+  <text x="615" y="788" font-size="12" fill="#0f172a">T1078</text>
+  <text x="780" y="788" font-size="12" font-weight="600" fill="#dc2626">Honeytoken · Critical</text>
+
+  <rect x="30" y="801" width="1060" height="36" fill="#f8fafc"/>
+  <text x="48" y="824" font-size="12" fill="#0f172a">7</text>
+  <text x="85" y="824" font-size="12" fill="#0f172a">Yanal hareket: Kali→DC doğrudan — firewall segmentasyonu engeller</text>
+  <text x="615" y="824" font-size="12" fill="#0f172a">T1021</text>
+  <text x="780" y="824" font-size="12" font-weight="600" fill="#b45309">Lateral Movement · High</text>
+
+  <rect x="30" y="585" width="1060" height="252" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="78" y1="585" x2="78" y2="837" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="608" y1="585" x2="608" y2="837" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="773" y1="585" x2="773" y2="837" stroke="#cbd5e1" stroke-width="1"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNDhlMjNmZS03ZDdlLTQzMzEtODViOC0zODEyYTY3ZDA2ZTYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKCyaCTfsP3kC6h6BFJlR5sAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo0NGZkZWE5Zi00ZWE4LTRjYTgtOGNiZS0yMWQ2MTg3MDk2ZDFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0cssnR1d3BwPak7IISkDVQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdWsLwbKhtiH/XqFdUil6bDutvdSPr+TZpddnD8snVaOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaH8OsJzH6CDDvRJuDhXUkO8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIL2jZ6vL+1QR5ztFajuhPX1UQiQcLNvLOpd7F3mZEvhXZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSh2Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ0OGUyM2ZlLTdkN2UtNDMzMS04NWI4LTM4MTJhNjdkMDZlNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjcwOTFlOWI4LTliZWItNDljOS1hMTYwLTcyNTdjMTExMGVkZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB1awvBsqG2If9eoV1SKXpsO6291I+v5Nml12cPyydVo6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggPvfk69n/V3Cw1e/Ht3BYCG0ANfur97xYEyKqZQQ20gKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggvB/PBn3ChuGPZgZRA46RoITbxOj3n4vKb/8q2UiQDo50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQC/iGzOnMqKPsfdrmATGWVcuGUe85XsQ6eLaX1v625zUuJKMPz6z++8ul7UeiCfO2IXiJUKN/UM4qp37mCeQtCM=</c2pa:manifest></metadata></svg>

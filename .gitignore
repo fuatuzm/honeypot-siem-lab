@@ -1,0 +1,49 @@
+# ==========================================================================
+# Terraform — durum ve değişken dosyaları ASLA commit edilmez (sır içerir)
+# ==========================================================================
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.auto.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# Terraform provider lock dosyası COMMIT EDİLİR (sürüm sabitleme) — bilerek ignore'lamıyoruz.
+
+# ==========================================================================
+# Gizli bilgiler / kimlik bilgileri
+# ==========================================================================
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+*_private.key
+wg0.conf
+*.env
+.env
+.env.*
+secrets/
+credentials*
+*.secret
+
+# ==========================================================================
+# GitHub'da yayınlanmayacak dosyalar (yerelde kalır, commit edilmez)
+# ==========================================================================
+SALDIRI-SENARYOSU-ACIKLAMA.md
+Saldiri-Simulasyonu-SIEM-Sunum.pptx
+
+# ==========================================================================
+# İşletim sistemi / editör çöpü
+# ==========================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/

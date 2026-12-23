@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 950" font-family="Segoe UI, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowlog" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#534AB7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { fill: #222; }
+      .h1 { font-size: 26px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #666; }
+      .zone { font-size: 15px; font-weight: 700; }
+      .node-t { font-size: 14px; font-weight: 700; }
+      .node-s { font-size: 12.5px; fill: #333; }
+      .rule { font-size: 13px; fill: #2C2C2A; }
+      .flow { font-size: 12px; fill: #555; }
+      .flowb { font-size: 12px; font-weight:700; fill: #333; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="950" fill="#FAFAF7"/>
+
+  <text class="h1" x="40" y="46">Honeypot Lab — Güncel Topoloji</text>
+  <text class="sub" x="40" y="70">Azure Sweden Central · VNet 10.10.0.0/16 · 6 vCPU · Güncelleme 04.12.2026</text>
+
+  <!-- ================= Ev PC ================= -->
+  <rect x="40" y="120" width="250" height="215" rx="12" fill="#F1EFE8" stroke="#888780" stroke-width="1"/>
+  <text class="zone" x="56" y="146">Ev PC (fuat-pc)</text>
+  <rect x="58" y="160" width="214" height="70" rx="8" fill="#FFFFFF" stroke="#888780"/>
+  <text class="node-t" x="70" y="186">Kali — Saldırgan</text>
+  <text class="node-s" x="70" y="208">WireGuard 10.99.0.2</text>
+  <rect x="58" y="245" width="214" height="78" rx="8" fill="#FFFFFF" stroke="#888780"/>
+  <text class="node-t" x="70" y="271">Splunk — SIEM</text>
+  <text class="node-s" x="70" y="291">WG 10.99.0.3</text>
+  <text class="node-s" x="70" y="309">9997 (forwarder) · 514 (syslog)</text>
+
+  <!-- WireGuard tunnel -->
+  <text class="flowb" x="296" y="196">WireGuard tüneli</text>
+  <text class="flow" x="296" y="212">UDP 51820</text>
+  <text class="flow" x="296" y="226">yalnızca 85.105.22.75</text>
+  <line x1="290" y1="250" x2="451" y2="232" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ================= Azure ================= -->
+  <rect x="430" y="95" width="775" height="815" rx="16" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.2"/>
+  <text class="zone" x="448" y="122" fill="#0C447C">Azure — Sweden Central · VNet 10.10.0.0/16</text>
+
+  <!-- Firewall -->
+  <rect x="452" y="150" width="730" height="150" rx="12" fill="#FAECE7" stroke="#993C1D" stroke-width="1.2"/>
+  <text class="zone" x="468" y="176" fill="#712B13">fw01 — Firewall (Ubuntu · B2ls_v2 · 2 vCPU)</text>
+  <text class="node-s" x="468" y="194" fill="#712B13">nftables + WireGuard · IP forwarding açık · 2 NIC</text>
+  <rect x="468" y="206" width="340" height="82" rx="8" fill="#FFFFFF" stroke="#D85A30"/>
+  <text class="node-t" x="480" y="230">WAN NIC — snet-wan</text>
+  <text class="node-s" x="480" y="250">10.10.0.0/24 · 10.10.0.4</text>
+  <text class="node-s" x="480" y="268">Public IP · WireGuard (UDP 51820)</text>
+  <rect x="826" y="206" width="340" height="82" rx="8" fill="#FFFFFF" stroke="#D85A30"/>
+  <text class="node-t" x="838" y="230">TRUST NIC — snet-fw</text>
+  <text class="node-s" x="838" y="250">10.10.1.0/24 · 10.10.1.4</text>
+  <text class="node-s" x="838" y="268">DMZ &amp; Internal için UDR next-hop</text>
+
+  <!-- UDR arrows firewall -> subnets -->
+  <text class="flow" x="548" y="322">UDR → 10.10.1.4</text>
+  <line x1="600" y1="300" x2="600" y2="345" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text class="flow" x="968" y="322">UDR → 10.10.1.4</text>
+  <line x1="1018" y1="300" x2="1018" y2="345" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- DMZ -->
+  <rect x="452" y="348" width="345" height="195" rx="12" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.2"/>
+  <text class="zone" x="468" y="374" fill="#633806">snet-dmz · 10.10.10.0/24 (DMZ)</text>
+  <rect x="468" y="388" width="313" height="140" rx="8" fill="#FFFFFF" stroke="#BA7517"/>
+  <text class="node-t" x="482" y="414">FS01 — SMB Honeypot</text>
+  <text class="node-s" x="482" y="436">Windows · B2ls_v2 · 10.10.10.10</text>
+  <text class="node-s" x="482" y="456">RDP + SMB açık → giriş noktası</text>
+  <text class="node-s" x="482" y="476">honeytoken + canary dosyalar</text>
+  <text class="node-s" x="482" y="496">Sysmon + Splunk Universal Forwarder</text>
+  <text class="node-s" x="482" y="516">tuzak dosyada 2. hesap parolası</text>
+
+  <!-- Internal -->
+  <rect x="837" y="348" width="345" height="195" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.2"/>
+  <text class="zone" x="853" y="374" fill="#085041">snet-internal · 10.10.20.0/24 (Internal)</text>
+  <rect x="853" y="388" width="313" height="140" rx="8" fill="#FFFFFF" stroke="#0F6E56"/>
+  <text class="node-t" x="867" y="414">DC01 — AD DS + DNS</text>
+  <text class="node-s" x="867" y="436">Windows · B2s_v2 · 10.10.20.10</text>
+  <text class="node-s" x="867" y="456">lab.local · kullanıcılar, OU, gruplar</text>
+  <text class="node-s" x="867" y="476">honeytoken (svc_backup)</text>
+  <text class="node-s" x="867" y="496">kasıtlı GPP parola zafiyeti (SYSVOL)</text>
+  <text class="node-s" x="867" y="516">Sysmon + Splunk Universal Forwarder</text>
+
+  <!-- Lateral movement arrow FS01 -> DC01 -->
+  <line x1="781" y1="440" x2="851" y2="440" stroke="#444" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text class="flow" x="816" y="430" text-anchor="middle">yanal hareket</text>
+
+  <!-- Firewall rules box -->
+  <rect x="452" y="560" width="415" height="235" rx="12" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1"/>
+  <text class="zone" x="468" y="586">Firewall kuralları (nftables)</text>
+  <text class="rule" x="470" y="614">• WG istemcileri → FS01 : 3389, 445 — İZİN + log</text>
+  <text class="rule" x="470" y="640">• WG istemcileri → Internal : RET + log (alarm)</text>
+  <text class="rule" x="470" y="666">• FS01 → DC01 : AD portları — İZİN + log</text>
+  <text class="rule" x="470" y="692">• FS01 → Internal (DC dışı) : RET + log (alarm)</text>
+  <text class="rule" x="470" y="718">• Tümü → Splunk : 9997 — İZİN</text>
+  <text class="rule" x="470" y="744">• Yönetim: Splunk → tüm VM : 3389 (RDP)</text>
+  <text class="rule" x="470" y="770">• Varsayılan : RET + log</text>
+
+  <!-- Logging box -->
+  <rect x="890" y="560" width="292" height="235" rx="12" fill="#EEEDFE" stroke="#534AB7" stroke-width="1"/>
+  <text class="zone" x="906" y="586" fill="#3C3489">Loglama → Splunk (ev PC)</text>
+  <text class="rule" x="908" y="614">• DC01, FS01: Sysmon +</text>
+  <text class="rule" x="908" y="634">  Windows Security logları</text>
+  <text class="rule" x="908" y="654">  → Universal Forwarder → 9997</text>
+  <text class="rule" x="908" y="682">• Firewall: nftables logları</text>
+  <text class="rule" x="908" y="702">  → rsyslog → syslog 514</text>
+  <text class="rule" x="908" y="730">• Tüm DMZ↔Internal trafiği</text>
+  <text class="rule" x="908" y="750">  firewall'dan geçer →</text>
+  <text class="rule" x="908" y="770">  izin/ret Splunk'ta görünür</text>
+
+  <!-- Logging flow arrows (dashed purple) to Splunk (left) -->
+  <path d="M452 650 C 360 650, 300 500, 272 330" fill="none" stroke="#534AB7" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrowlog)"/>
+  <text class="flow" x="300" y="470" fill="#534AB7">loglar → Splunk</text>
+
+  <!-- cores note -->
+  <text class="rule" x="452" y="835" font-weight="700">Çekirdek bütçesi: fw 2 + DC01 2 + FS01 2 = 6 / 6 vCPU (öğrenci kota sınırı)</text>
+
+  <!-- ================= Legend ================= -->
+  <text class="zone" x="40" y="400">Açıklama</text>
+  <rect x="40" y="415" width="18" height="18" rx="4" fill="#FAEEDA" stroke="#854F0B"/>
+  <text class="node-s" x="66" y="429">DMZ — açıkta, honeypot (FS01)</text>
+  <rect x="40" y="443" width="18" height="18" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+  <text class="node-s" x="66" y="457">Internal — korumalı (DC01)</text>
+  <rect x="40" y="471" width="18" height="18" rx="4" fill="#FAECE7" stroke="#993C1D"/>
+  <text class="node-s" x="66" y="485">Firewall — geçiş + loglama</text>
+  <rect x="40" y="499" width="18" height="18" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+  <text class="node-s" x="66" y="513">Loglama akışı → Splunk</text>
+  <line x1="42" y1="536" x2="74" y2="536" stroke="#444" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text class="node-s" x="82" y="540">yanal hareket (lateral movement)</text>
+
+  <!-- Attack flow summary -->
+  <text class="zone" x="40" y="600">Saldırı akışı</text>
+  <text class="node-s" x="40" y="624">1. WG'den FS01'e password spray (RDP)</text>
+  <text class="node-s" x="40" y="646">2. Keşif + tuzak dosyadan parola</text>
+  <text class="node-s" x="40" y="668">3. LSASS'tan kimlik (yetki yükseltme)</text>
+  <text class="node-s" x="40" y="690">4. FS01 → DC01 yanal hareket</text>
+  <text class="node-s" x="40" y="712">5. DCSync + kalıcılık (DC01)</text>
+  <text class="node-s" x="40" y="734">6. Canary dosyalarla veri sızdırma</text>
+  <text class="node-s" x="40" y="756">7. İz silme (log temizleme)</text>
+  <text class="node-s" x="40" y="778">→ Her adım Splunk'ta tespit + MITRE</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjNDM2ZTFjYi1iNGVjLTQ4YTYtYTEyYy05NTk1ODQyMmIyODYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaGLzboncg91L56bOl/eHWmMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2ZWMxYjkzNi0wY2VmLTRkNmUtYTRjYS0zMjAwNmE4ODNlMjhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXxlLseuuQ2eV7B8sAPG/hgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggpFIJYtVzUeDMdyyJ1N4TXvqvMVO0koJVs9//22Lvd5WkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMAW3jWYEGngBDs/nDbgXbAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGWK3lxoU9lZpV91eDBR8A4aQvmpyNfilMJapUclHkgMZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSXmZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmM0MzZlMWNiLWI0ZWMtNDhhNi1hMTJjLTk1OTU4NDIyYjI4Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjBjZTc5YmM2LTIyOTUtNDg2NS04NGQzLWUxODA3N2Y3ZmNlNHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCkUgli1XNR4Mx3LInU3hNe+q8xU7SSglWz3//bYu93laJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgghm7w2VkPXujHn7bm0taBeZVM/hV5TCL7a7bKtMXa8xaiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggS+qHTnra5yH/ypLbT+927fAtWBV9qpXxv2ZO5i8heoZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIk+TtH53hXirnYeP1sGOTzGe9S+tWTVmMiAUtqZOFSZMqyLRy2LnJ/t0XxtSdb7djGgtU4zaTLrmHprEMmje6I=</c2pa:manifest></metadata></svg>
