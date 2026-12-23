@@ -1,4 +1,4 @@
-# 🛡️ Honeypot Lab — RansomHub Saldırı Simülasyonu & SIEM Tespiti
+#  Honeypot Lab — RansomHub Saldırı Simülasyonu & SIEM Tespiti
 
 > İnternete açık RDP ile başlayan gerçek bir fidye yazılımı vakasını (**DFIR Report — "Hide Your RDP: Password Spray Leads to RansomHub Deployment"**) izole bir laboratuvarda yeniden canlandıran, her saldırı adımını **Splunk (SIEM)** ile yakalayıp **MITRE ATT&CK**'e eşleyen uçtan uca bir adversary-emulation & deception projesi.
 
@@ -136,14 +136,14 @@ Tüm alarmlar: Scheduled, cron `*/15`, time range **Last 15 minutes** (cron penc
 
 ---
 
-## 📚 Referans
+##  Referans
 
 - The DFIR Report — *Hide Your RDP: Password Spray Leads to RansomHub Deployment* (30 Haziran 2025)
 - MITRE ATT&CK — Enterprise Matrix
 
 ---
 
-## ⚖️ Etik & yasal uyarı
+##  Etik & yasal uyarı
 
 Bu depo yalnızca **eğitim ve savunma (defansif) güvenlik araştırması** amaçlıdır. Tüm saldırı teknikleri, bana ait **izole ve internete kapalı** bir laboratuvarda, kendi sistemlerim üzerinde çalıştırılmıştır. Buradaki hiçbir bilgiyi izniniz olmayan sistemlere karşı kullanmayın. Yetkisiz erişim suçtur.
 
